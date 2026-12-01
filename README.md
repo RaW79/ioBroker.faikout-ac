@@ -58,7 +58,7 @@ Multiple indoor units on one outdoor unit can be grouped together. Demand contro
 
 Install via ioBroker Admin:
 
-1. ioBroker Admin -> **Adapters** -> search for `faikout` -> click **Install**
+1. ioBroker Admin -> **Adapters** -> search for `faikout-ac` -> click **Install**
 2. Add a **Faikout** instance (`faikout-ac.0`)
 
 ## Setup
