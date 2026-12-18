@@ -42,9 +42,9 @@
     "mqtt": "^5.10.1"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.2",
+    "@iobroker/testing": "^6.3.6",
+    "@types/node": "^22.0.0",
     "rimraf": "^6.0.1",
     "typescript": "^5.5.4"
   }
