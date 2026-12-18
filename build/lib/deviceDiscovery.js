@@ -48,16 +48,77 @@ function fetchPage(url) {
         });
         req.setTimeout(6000, () => {
             req.destroy();
-            reject(new Error(`Timeout: ${url}`));
+            reject(new Error(`Kein Gerät unter ${url} erreichbar (Timeout)`));
         });
-        req.on('error', reject);
+        req.on('error', (err) => {
+            reject(new Error(`Verbindung zu ${url} fehlgeschlagen: ${err.message}`));
+        });
     });
 }
-async function fetchDeviceFields(ip) {
-    const [mainHtml, extrasHtml] = await Promise.all([
-        fetchPage(`http://${ip}/`),
-        fetchPage(`http://${ip}/revk-settings?_page=-2`),
-    ]);
+function fetchSettingsPage(ip, page, password) {
+    return new Promise((resolve, reject) => {
+        const onError = (err) => {
+            reject(new Error(`Verbindung zu ${ip} fehlgeschlagen: ${err.message}`));
+        };
+        const onTimeout = () => {
+            reject(new Error(`Kein Gerät unter ${ip} erreichbar (Timeout)`));
+        };
+        const onHtml = (html) => {
+            if (html.includes('Password required to change settings')) {
+                reject(new Error(`Gerät ${ip} ist passwortgeschützt – bitte Passwort im Adapter eintragen`));
+                return;
+            }
+            if (html.includes('Wrong password')) {
+                reject(new Error(`Falsches Passwort für Gerät ${ip}`));
+                return;
+            }
+            resolve(html);
+        };
+        if (password) {
+            const body = `password=${encodeURIComponent(password)}&_page=${page}`;
+            const options = {
+                hostname: ip,
+                port: 80,
+                path: '/revk-settings',
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            };
+            const req = http.request(options, (res) => {
+                let html = '';
+                res.on('data', (chunk) => {
+                    html += chunk.toString();
+                });
+                res.on('end', () => onHtml(html));
+            });
+            req.setTimeout(6000, () => {
+                req.destroy();
+                onTimeout();
+            });
+            req.on('error', onError);
+            req.write(body);
+            req.end();
+        }
+        else {
+            const req = http.get(`http://${ip}/revk-settings?_page=${page}`, (res) => {
+                let html = '';
+                res.on('data', (chunk) => {
+                    html += chunk.toString();
+                });
+                res.on('end', () => onHtml(html));
+            });
+            req.setTimeout(6000, () => {
+                req.destroy();
+                onTimeout();
+            });
+            req.on('error', onError);
+        }
+    });
+}
+async function fetchDeviceFields(ip, password) {
+    const [mainHtml, extrasHtml] = await Promise.all([fetchPage(`http://${ip}/`), fetchSettingsPage(ip, -2, password)]);
     const matches = mainHtml.match(/\bo\.([a-zA-Z]\w*)\b/g) ?? [];
     const fieldsKeyMap = new Map(Object.keys(fieldDefinitions_1.FIELDS).map((k) => [k.toLowerCase(), k]));
     const found = new Set(matches.map((m) => {
@@ -89,99 +150,69 @@ async function fetchDeviceFields(ip) {
     }
     return { activeFields: found, fantype };
 }
-function fetchDeviceId(ip) {
-    return new Promise((resolve, reject) => {
-        const req = http.get(`http://${ip}/revk-settings?_page=0`, (res) => {
-            let html = '';
-            res.on('data', (chunk) => {
-                html += chunk.toString();
-            });
-            res.on('end', () => {
-                const match = html.match(/<h1>([^\s<]+)/);
-                if (!match) {
-                    reject(new Error('Device ID not found on settings page'));
-                    return;
-                }
-                const deviceId = match[1];
-                const appMatch = html.match(/Home<\/a>\s+([^\s<]+)<small>/);
-                const appName = appMatch ? appMatch[1] : '';
-                resolve({ deviceId, appName });
-            });
-        });
-        req.setTimeout(6000, () => {
-            req.destroy();
-            reject(new Error(`Timeout reading settings: ${ip}`));
-        });
-        req.on('error', reject);
-    });
+async function fetchDeviceId(ip, password) {
+    const html = await fetchSettingsPage(ip, 0, password);
+    if (!html.toLowerCase().includes('faikout')) {
+        throw new Error(`IP antwortet, aber kein Faikout unter ${ip} gefunden`);
+    }
+    const match = html.match(/<h1[^>]*>([^\s<]+)/);
+    if (!match) {
+        throw new Error(`IP antwortet, aber Geräte-ID nicht gefunden (Passwort gesetzt?)`);
+    }
+    const deviceId = match[1];
+    const appMatch = html.match(/Home<\/a>\s+([^\s<]+)<small>/);
+    const appName = appMatch ? appMatch[1] : '';
+    return { deviceId, appName };
 }
-function fetchXgpioConfig(ip) {
+async function fetchXgpioConfig(ip, password) {
     const emptyConfig = () => Array.from({ length: 5 }, () => ({ set: false, out: false, pwm: false, adc: false, name: '' }));
-    return new Promise((resolve) => {
-        const req = http.get(`http://${ip}/revk-settings?_page=1`, (res) => {
-            let html = '';
-            res.on('data', (chunk) => {
-                html += chunk.toString();
-            });
-            res.on('end', () => {
-                const config = [];
-                for (let n = 1; n <= 5; n++) {
-                    const valM = html.match(new RegExp(`id="xgpio${n}"[^>]*value="([^"]*)"`)) ??
-                        html.match(new RegExp(`value="([^"]*)"[^>]*id="xgpio${n}"`));
-                    const gpioVal = valM ? valM[1].trim() : '';
-                    const set = gpioVal !== '' && gpioVal !== '0';
-                    const out = new RegExp(`id="xgpio${n}out"[^>]*checked`).test(html);
-                    const pwm = new RegExp(`id="xgpio${n}pwm"[^>]*checked`).test(html);
-                    const adc = new RegExp(`id="xgpio${n}adc"[^>]*checked`).test(html);
-                    const nameM = html.match(new RegExp(`id="xgpio${n}name"[^>]*value="([^"]*)"`)) ??
-                        html.match(new RegExp(`value="([^"]*)"[^>]*id="xgpio${n}name"`));
-                    const name = nameM ? nameM[1].trim() : '';
-                    config.push({ set, out, pwm, adc, name });
-                }
-                resolve(config);
-            });
-        });
-        req.setTimeout(6000, () => {
-            req.destroy();
-            resolve(emptyConfig());
-        });
-        req.on('error', () => resolve(emptyConfig()));
-    });
+    try {
+        const html = await fetchSettingsPage(ip, 1, password);
+        const config = [];
+        for (let n = 1; n <= 5; n++) {
+            const valM = html.match(new RegExp(`id="xgpio${n}"[^>]*value="([^"]*)"`)) ??
+                html.match(new RegExp(`value="([^"]*)"[^>]*id="xgpio${n}"`));
+            const gpioVal = valM ? valM[1].trim() : '';
+            const set = gpioVal !== '' && gpioVal !== '0';
+            const out = new RegExp(`id="xgpio${n}out"[^>]*checked`).test(html);
+            const pwm = new RegExp(`id="xgpio${n}pwm"[^>]*checked`).test(html);
+            const adc = new RegExp(`id="xgpio${n}adc"[^>]*checked`).test(html);
+            const nameM = html.match(new RegExp(`id="xgpio${n}name"[^>]*value="([^"]*)"`)) ??
+                html.match(new RegExp(`value="([^"]*)"[^>]*id="xgpio${n}name"`));
+            const name = nameM ? nameM[1].trim() : '';
+            config.push({ set, out, pwm, adc, name });
+        }
+        return config;
+    }
+    catch {
+        return emptyConfig();
+    }
 }
-function fetchTopicConfig(ip) {
-    return new Promise((resolve) => {
-        const req = http.get(`http://${ip}/revk-settings?_page=-3`, (res) => {
-            let html = '';
-            res.on('data', (chunk) => {
-                html += chunk.toString();
-            });
-            res.on('end', () => {
-                function val(id) {
-                    const m = html.match(new RegExp(`id="${id}"[^>]*value="([^"]*)"`)) ??
-                        html.match(new RegExp(`value="([^"]*)"[^>]*id="${id}"`));
-                    return m ? m[1].trim() : null;
-                }
-                const topiccommand = val('topiccommand') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topiccommand;
-                const topicsetting = val('topicsetting') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topicsetting;
-                const topicstate = val('topicstate') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topicstate;
-                const prefixapp = new RegExp('id="prefixapp"[^>]*checked').test(html);
-                const prefixhost = new RegExp('id="prefixhost"[^>]*checked').test(html);
-                resolve({ topiccommand, topicsetting, topicstate, prefixapp, prefixhost });
-            });
-        });
-        req.setTimeout(6000, () => {
-            req.destroy();
-            resolve({ ...topicBuilder_1.DEFAULT_TOPIC_CONFIG });
-        });
-        req.on('error', () => resolve({ ...topicBuilder_1.DEFAULT_TOPIC_CONFIG }));
-    });
+async function fetchTopicConfig(ip, password) {
+    try {
+        const html = await fetchSettingsPage(ip, -3, password);
+        function val(id) {
+            const m = html.match(new RegExp(`id="${id}"[^>]*value="([^"]*)"`)) ??
+                html.match(new RegExp(`value="([^"]*)"[^>]*id="${id}"`));
+            return m ? m[1].trim() : null;
+        }
+        const topiccommand = val('topiccommand') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topiccommand;
+        const topicsetting = val('topicsetting') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topicsetting;
+        const topicstate = val('topicstate') ?? topicBuilder_1.DEFAULT_TOPIC_CONFIG.topicstate;
+        const prefixapp = new RegExp('id="prefixapp"[^>]*checked').test(html);
+        const prefixhost = new RegExp('id="prefixhost"[^>]*checked').test(html);
+        return { topiccommand, topicsetting, topicstate, prefixapp, prefixhost };
+    }
+    catch {
+        return { ...topicBuilder_1.DEFAULT_TOPIC_CONFIG };
+    }
 }
-async function discoverDevice(ip) {
+async function discoverDevice(ip, password) {
     const [{ activeFields, fantype }, { deviceId, appName }, xgpioConfig, topicConfig] = await Promise.all([
-        fetchDeviceFields(ip),
-        fetchDeviceId(ip),
-        fetchXgpioConfig(ip),
-        fetchTopicConfig(ip),
+        fetchDeviceFields(ip, password),
+        fetchDeviceId(ip, password),
+        fetchXgpioConfig(ip, password),
+        fetchTopicConfig(ip, password),
     ]);
     return {
         deviceId,

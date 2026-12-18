@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "faikout-ac",
-        "version": "0.1.992",
+        "version": "0.1.993",
         "news": {
+            "0.1.993": {
+                "en": "Device password support in discovery, unique MQTT client-ID via host token, improved discovery error messages, MQTT activity warning after discovery",
+                "de": "Passwort-Unterstützung bei der Erkennung, eindeutige MQTT-Client-ID per Host-Token, verbesserte Fehlermeldungen bei der Erkennung, MQTT-Aktivitatswarnung nach Erkennung",
+                "ru": "Поддержка пароля устройства при обнаружении, уникальный ID клиента MQTT через токен хоста, улучшенные сообщения об ошибках при обнаружении, предупреждение об активности MQTT после обнаружения",
+                "pt": "Suporte a senha do dispositivo na detecção, ID de cliente MQTT único via token de host, mensagens de erro de detecção melhoradas, aviso de actividade MQTT após detecção",
+                "nl": "Wachtwoordondersteuning bij detectie, unieke MQTT-client-ID via host-token, verbeterde foutmeldingen bij detectie, MQTT-activiteitswaarschuwing na detectie",
+                "fr": "Support du mot de passe dans la détection, ID client MQTT unique via token hôte, messages d'erreur de détection améliorés, avertissement d'activité MQTT après détection",
+                "it": "Supporto password dispositivo nel rilevamento, ID client MQTT univoco tramite token host, messaggi di errore migliorati nel rilevamento, avviso attività MQTT dopo rilevamento",
+                "es": "Soporte de contraseña en la detección, ID de cliente MQTT único via token de host, mensajes de error mejorados en la detección, advertencia de actividad MQTT tras detección",
+                "pl": "Obsługa hasła urządzenia w wykrywaniu, unikalny ID klienta MQTT przez token hosta, ulepszone komunikaty błędów wykrywania, ostrzeżenie o aktywności MQTT po wykrywaniu",
+                "uk": "Підтримка пароля пристрою при виявленні, унікальний ID клієнта MQTT через токен хоста, покращені повідомлення про помилки при виявленні, попередження про активність MQTT після виявлення",
+                "zh-cn": "发现中支持设备密码，通过主机令牌实现唯一MQTT客户端ID，改进发现错误消息，发现后MQTT活动警告"
+            },
             "0.1.992": {
                 "en": "Fix MQTT client-ID uniqueness, foreign state read for env sensor, lockmode state sync, English log messages",
                 "de": "MQTT-Client-ID eindeutig, Foreign-State-Lesen für Env-Sensor, Lockmode-State-Sync, englische Log-Meldungen",

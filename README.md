@@ -70,6 +70,9 @@ Install via ioBroker Admin:
 
 ## Changelog
 
+### 0.1.993
+- Device password support in discovery (POST auth for all settings pages), unique MQTT client-ID via stored host token, improved discovery error messages (4 distinct cases), MQTT activity warning after discovery, Info tab wording corrections
+
 ### 0.1.992
 - Fix MQTT client-ID uniqueness (host-scoped), foreign state read for env sensor, lockmode state sync, English log messages
 

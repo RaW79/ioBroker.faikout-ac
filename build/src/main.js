@@ -46,6 +46,9 @@ class FaikoutAdapter extends utils.Adapter {
         this.stateManagers = new Map();
         this.topicToFolder = new Map();
         this.folderToTopics = new Map();
+        this.deviceIdToFolder = new Map();
+        this.folderToDeviceInfo = new Map();
+        this.mqttActiveFolders = new Set();
         this.demandCtxMap = new Map();
         this.outdoorIdToFolders = new Map();
         this.roomIdToFolders = new Map();
@@ -74,12 +77,13 @@ class FaikoutAdapter extends utils.Adapter {
         const mqttUser = this.config.mqttUser;
         const mqttPassword = this.config.mqttPassword;
         const instanceId = this.instance ?? 0;
+        const hostToken = await this._getHostToken();
         this.mqttClient = new mqttClient_1.FaikoutMqttClient({
             host: mqttHost,
             port: mqttPort,
             username: mqttUser || undefined,
             password: mqttPassword || undefined,
-            clientId: `iobroker-faikout-${this.host}-${instanceId}`,
+            clientId: `iobroker-faikout-${hostToken}-${instanceId}`,
             setTimeoutFn: (cb, ms) => this.setTimeout(cb, ms),
             clearTimeoutFn: (id) => this.clearTimeout(id),
         }, (topic, payload) => {
@@ -91,6 +95,9 @@ class FaikoutAdapter extends utils.Adapter {
         for (const topic of this.topicToFolder.keys()) {
             this.mqttClient.subscribe(topic);
             this.log.info(`Subscribed to: ${topic}`);
+        }
+        for (const deviceId of this.deviceIdToFolder.keys()) {
+            this.mqttClient.subscribe(`error/${deviceId}/#`);
         }
         await this._setupDemandControl();
         this._setupEnvSensors();
@@ -116,6 +123,19 @@ class FaikoutAdapter extends utils.Adapter {
             usedNames.add(name.toLowerCase());
             return { ...d, name };
         });
+    }
+    async _getHostToken() {
+        const obj = await this.getForeignObjectAsync(`system.adapter.faikout-ac.${this.instance}`);
+        const existing = obj?.native?.hostToken;
+        if (existing) {
+            return existing;
+        }
+        const token = Math.random().toString(16).slice(2, 6);
+        if (obj) {
+            obj.native = { ...obj.native, hostToken: token };
+            await this.setForeignObjectAsync(`system.adapter.faikout-ac.${this.instance}`, obj);
+        }
+        return token;
     }
     async _restoreTopicFromStates(folder) {
         try {
@@ -146,6 +166,8 @@ class FaikoutAdapter extends utils.Adapter {
             const topics = (0, topicBuilder_1.buildTopicPaths)(deviceId, appName, topicConfig);
             this.topicToFolder.set(topics.statusTopic, folder);
             this.folderToTopics.set(folder, topics);
+            this.deviceIdToFolder.set(deviceId, folder);
+            this.folderToDeviceInfo.set(folder, { deviceId, appName });
             this.log.info(`Restored topic for "${folder}": ${topics.statusTopic}`);
         }
         catch (err) {
@@ -153,11 +175,25 @@ class FaikoutAdapter extends utils.Adapter {
         }
     }
     async _handleMqttMessage(topic, payload) {
+        const topicParts = topic.split('/');
+        if (topicParts[0] === 'error' && topicParts.length >= 3) {
+            const folder = this.deviceIdToFolder.get(topicParts[1]);
+            if (folder) {
+                const ts = new Date().toISOString();
+                await this.setStateAsync(`${folder}.info.lastError`, {
+                    val: JSON.stringify({ type: topicParts[2], ts, payload }),
+                    ack: true,
+                });
+                this.log.warn(`Device "${folder}" error [${topicParts[2]}]: ${payload}`);
+            }
+            return;
+        }
         const folder = this.topicToFolder.get(topic);
         if (!folder) {
             this.log.debug(`Received message on unknown topic: ${topic}`);
             return;
         }
+        this.mqttActiveFolders.add(folder);
         const sm = this.stateManagers.get(folder);
         if (!sm) {
             return;
@@ -298,11 +334,29 @@ class FaikoutAdapter extends utils.Adapter {
         }
         if (parts[1] === 'config' && parts.length === 3) {
             const configField = parts[2];
-            if (!fieldDefinitions_1.CONFIG_FIELDS_DEF[configField]) {
+            const cfgDef = fieldDefinitions_1.CONFIG_FIELDS_DEF[configField];
+            if (!cfgDef) {
                 return;
             }
-            const topic = topics.settingTopic(configField);
-            const payload = String(val ?? '');
+            let topic;
+            let payload;
+            if (cfgDef.writeTopic === 'factory') {
+                const info = this.folderToDeviceInfo.get(folder);
+                if (!info) {
+                    this.log.warn(`Factory reset: no device info for "${folder}"`);
+                    return;
+                }
+                topic = topics.commandTopic('factory');
+                payload = `${info.deviceId}${info.appName}`;
+            }
+            else if (cfgDef.writeTopic) {
+                topic = topics.commandTopic(cfgDef.writeTopic);
+                payload = cfgDef.type === 'boolean' ? (val ? '1' : '0') : String(val ?? '');
+            }
+            else {
+                topic = topics.settingTopic(configField);
+                payload = String(val ?? '');
+            }
             this.mqttClient.publish(topic, payload);
             this.log.debug(`Config write: ${topic} = ${payload}`);
             return;
@@ -371,8 +425,9 @@ class FaikoutAdapter extends utils.Adapter {
                 return;
             }
             const ip = device.ip;
-            this.log.info(`Discovery triggered for "${name}" at ${ip}`);
-            (0, deviceDiscovery_1.discoverDevice)(ip)
+            const password = device.faikoutPassword;
+            this.log.info(`Discovery triggered for "${name}" at ${ip}${password ? ' (with password)' : ''}`);
+            (0, deviceDiscovery_1.discoverDevice)(ip, password || undefined)
                 .then(async (profile) => {
                 const folder = name.replace(/[^a-zA-Z0-9_-]/g, '_');
                 let sm = this.stateManagers.get(folder);
@@ -393,8 +448,18 @@ class FaikoutAdapter extends utils.Adapter {
                     }
                 }
                 this.folderToTopics.set(folder, topics);
+                this.deviceIdToFolder.set(profile.deviceId, folder);
+                this.folderToDeviceInfo.set(folder, { deviceId: profile.deviceId, appName: profile.appName });
+                if (this.mqttClient) {
+                    this.mqttClient.subscribe(`error/${profile.deviceId}/#`);
+                }
                 await this.setStateAsync(`${folder}.config.livestatus`, { val: true, ack: false });
                 this.log.info(`Discovery completed for "${name}": ${profile.deviceId} (${profile.appName}) – ${profile.activeFields.size} fields`);
+                this.setTimeout(() => {
+                    if (!this.mqttActiveFolders.has(folder)) {
+                        this.log.warn(`"${name}" (${profile.deviceId}): Faikout nicht über MQTT erreichbar – MQTT-Verbindung am Gerät prüfen (Anleitung im Info-Tab)`);
+                    }
+                }, 2000);
                 if (obj.callback) {
                     this.sendTo(obj.from, obj.command, {
                         result: `Discovered: ${profile.deviceId} (${profile.appName || 'unknown'}) – ${profile.activeFields.size} fields`,

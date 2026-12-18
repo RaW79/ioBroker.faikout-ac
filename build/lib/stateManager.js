@@ -168,6 +168,26 @@ class StateManager {
             write: false,
             def: '',
         });
+        await this._ensureState(`${this.deviceFolder}.info.lastError`, {
+            name: {
+                en: 'Last Error',
+                de: 'Letzter Fehler',
+                ru: 'Последняя ошибка',
+                pt: 'Último erro',
+                nl: 'Laatste fout',
+                fr: 'Dernière erreur',
+                it: 'Ultimo errore',
+                es: 'Último error',
+                pl: 'Ostatni błąd',
+                uk: 'Остання помилка',
+                'zh-cn': '最后错误',
+            },
+            type: 'string',
+            role: 'info.error',
+            read: true,
+            write: false,
+            def: '',
+        });
         await this._ensureChannel(`${this.deviceFolder}.topics`, {
             en: 'MQTT Topics',
             de: 'MQTT-Topics',

@@ -375,17 +375,17 @@
         "info_setup_2": {
           "type": "staticText",
           "label": {
-            "en": "2. MQTT Broker tab: enter broker host, port and credentials",
-            "de": "2. MQTT Broker-Tab: Broker-Host, Port und Zugangsdaten eintragen",
-            "ru": "2. Вкладка «MQTT Broker»: ввести хост брокера, порт и учётные данные",
-            "pt": "2. Separador MQTT Broker: introduzir host do broker, porta e credenciais",
-            "nl": "2. Tabblad MQTT Broker: broker-host, poort en inloggegevens invoeren",
-            "fr": "2. Onglet MQTT Broker: saisir l'hôte du broker, le port et les identifiants",
-            "it": "2. Scheda MQTT Broker: inserire host broker, porta e credenziali",
-            "es": "2. Pestaña MQTT Broker: introducir host del broker, puerto y credenciales",
-            "pl": "2. Zakładka MQTT Broker: wprowadź hosta brokera, port i dane logowania",
-            "uk": "2. Вкладка «MQTT Broker»: введіть хост брокера, порт та облікові дані",
-            "zh-cn": "2. MQTT代理选项卡：输入代理主机、端口和凭据"
+            "en": "2. MQTT Connection tab: enter broker host, port and credentials",
+            "de": "2. MQTT Connection-Tab: Broker-Host, Port und Zugangsdaten eintragen",
+            "ru": "2. Вкладка «MQTT Connection»: ввести хост брокера, порт и учётные данные",
+            "pt": "2. Separador MQTT Connection: introduzir host do broker, porta e credenciais",
+            "nl": "2. Tabblad MQTT Connection: broker-host, poort en inloggegevens invoeren",
+            "fr": "2. Onglet MQTT Connection: saisir l'hôte du broker, le port et les identifiants",
+            "it": "2. Scheda MQTT Connection: inserire host broker, porta e credenziali",
+            "es": "2. Pestaña MQTT Connection: introducir host del broker, puerto y credenciales",
+            "pl": "2. Zakładka MQTT Connection: wprowadź hosta brokera, port i dane logowania",
+            "uk": "2. Вкладка «MQTT Connection»: введіть хост брокера, порт та облікові дані",
+            "zh-cn": "2. MQTT Connection选项卡：输入代理主机、端口和凭据"
           },
           "style": {
             "fontSize": "15px"
@@ -865,17 +865,17 @@
         "info_version": {
           "type": "staticText",
           "label": {
-            "en": "v0.1.91",
-            "de": "v0.1.91",
-            "ru": "v0.1.91",
-            "pt": "v0.1.91",
-            "nl": "v0.1.91",
-            "fr": "v0.1.91",
-            "it": "v0.1.91",
-            "es": "v0.1.91",
-            "pl": "v0.1.91",
-            "uk": "v0.1.91",
-            "zh-cn": "v0.1.91"
+            "en": "v0.1.993",
+            "de": "v0.1.993",
+            "ru": "v0.1.993",
+            "pt": "v0.1.993",
+            "nl": "v0.1.993",
+            "fr": "v0.1.993",
+            "it": "v0.1.993",
+            "es": "v0.1.993",
+            "pl": "v0.1.993",
+            "uk": "v0.1.993",
+            "zh-cn": "v0.1.993"
           },
           "style": {
             "fontSize": "11px",
@@ -972,6 +972,25 @@
                 "zh-cn": "IP地址"
               },
               "default": "192.168.0.100"
+            },
+            {
+              "type": "password",
+              "attr": "faikoutPassword",
+              "title": {
+                "en": "Web Password",
+                "de": "Web-Passwort",
+                "ru": "Веб-пароль",
+                "pt": "Senha web",
+                "nl": "Webwachtwoord",
+                "fr": "Mot de passe web",
+                "it": "Password web",
+                "es": "Contraseña web",
+                "pl": "Hasło web",
+                "uk": "Веб-пароль",
+                "zh-cn": "网页密码"
+              },
+              "default": "",
+              "width": "150px"
             },
             {
               "type": "checkbox",
