@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "faikout-ac",
-        "version": "0.1.993",
+        "version": "0.1.994",
         "news": {
+            "0.1.994": {
+                "en": "Set fixstatus=true on discovery to ensure single values instead of arrays in MQTT status payload",
+                "de": "fixstatus=true bei Erkennung setzen, damit MQTT-Statuswerte immer als Einzelwerte statt Arrays gesendet werden",
+                "ru": "Установка fixstatus=true при обнаружении для получения одиночных значений вместо массивов в MQTT",
+                "pt": "Definir fixstatus=true na detecção para garantir valores únicos em vez de arrays no payload MQTT",
+                "nl": "fixstatus=true instellen bij detectie zodat MQTT-statuswaarden altijd als enkelvoudige waarden worden verzonden",
+                "fr": "Définir fixstatus=true à la détection pour garantir des valeurs uniques au lieu de tableaux dans le payload MQTT",
+                "it": "Impostare fixstatus=true al rilevamento per garantire valori singoli invece di array nel payload MQTT",
+                "es": "Establecer fixstatus=true en la detección para garantizar valores únicos en lugar de arrays en el payload MQTT",
+                "pl": "Ustawienie fixstatus=true przy wykrywaniu, aby wartości statusu MQTT były zawsze pojedyncze, a nie tablicami",
+                "uk": "Встановлення fixstatus=true при виявленні для отримання одиночних значень замість масивів у MQTT",
+                "zh-cn": "发现时设置fixstatus=true，确保MQTT状态载荷中为单一值而非数组"
+            },
             "0.1.993": {
                 "en": "Device password support in discovery, unique MQTT client-ID via host token, improved discovery error messages, MQTT activity warning after discovery",
                 "de": "Passwort-Unterstützung bei der Erkennung, eindeutige MQTT-Client-ID per Host-Token, verbesserte Fehlermeldungen bei der Erkennung, MQTT-Aktivitatswarnung nach Erkennung",

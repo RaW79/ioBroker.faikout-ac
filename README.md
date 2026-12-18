@@ -70,6 +70,9 @@ Install via ioBroker Admin:
 
 ## Changelog
 
+### 0.1.994
+- Set fixstatus=true on discovery: MQTT status payload always contains single values instead of min/max arrays or fractional booleans
+
 ### 0.1.993
 - Device password support in discovery (POST auth for all settings pages), unique MQTT client-ID via stored host token, improved discovery error messages (4 distinct cases), MQTT activity warning after discovery, Info tab wording corrections
 

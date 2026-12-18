@@ -574,8 +574,9 @@ class FaikoutAdapter extends utils.Adapter {
                         this.mqttClient.subscribe(`error/${profile.deviceId}/#`);
                     }
 
-                    // Activate live status push on device (write through normal config state pipeline)
+                    // Activate live status push and fixed status values on device (write through normal config state pipeline)
                     await this.setStateAsync(`${folder}.config.livestatus`, { val: true, ack: false });
+                    await this.setStateAsync(`${folder}.config.fixstatus`, { val: true, ack: false });
 
                     this.log.info(
                         `Discovery completed for "${name}": ${profile.deviceId} (${profile.appName}) – ${profile.activeFields.size} fields`,
