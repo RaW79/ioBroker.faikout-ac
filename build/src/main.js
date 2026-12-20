@@ -454,6 +454,7 @@ class FaikoutAdapter extends utils.Adapter {
                     this.mqttClient.subscribe(`error/${profile.deviceId}/#`);
                 }
                 await this.setStateAsync(`${folder}.config.livestatus`, { val: true, ack: false });
+                await this.setStateAsync(`${folder}.config.fixstatus`, { val: true, ack: false });
                 this.log.info(`Discovery completed for "${name}": ${profile.deviceId} (${profile.appName}) – ${profile.activeFields.size} fields`);
                 this.setTimeout(() => {
                     if (!this.mqttActiveFolders.has(folder)) {

@@ -1075,6 +1075,24 @@ exports.CONFIG_FIELDS_DEF = {
         forceWrite: true,
         role: 'switch',
     },
+    fixstatus: {
+        label: {
+            en: 'Fixed status values',
+            de: 'Feste Statuswerte',
+            ru: 'Фиксированные значения статуса',
+            pt: 'Valores de estado fixos',
+            nl: 'Vaste statuswaarden',
+            fr: 'Valeurs de statut fixes',
+            it: 'Valori di stato fissi',
+            es: 'Valores de estado fijos',
+            pl: 'Stałe wartości statusu',
+            uk: 'Фіксовані значення статусу',
+            'zh-cn': '固定状态值',
+        },
+        type: 'boolean',
+        forceWrite: true,
+        role: 'switch',
+    },
     restart: {
         label: {
             en: 'Restart device',
