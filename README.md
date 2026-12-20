@@ -15,6 +15,27 @@ The adapter connects to one or more Faikout devices via MQTT and automatically d
 
 The adapter communicates with Faikout devices through their native interfaces: MQTT for real-time data and partly HTTP for device discovery. **There is no dependency on implementation details of any other platform.** The MQTT broker already running in the network is used directly, no additional infrastructure required. The Faikout device remains accessible to other automation platforms at the same time, in the spirit of an open platform approach rather than a device-specific standalone solution.
 
+## Requirements
+
+- ioBroker with js-controller >= 6.0.11 and Admin >= 7.6.17, Node.js >= 22
+- MQTT broker (e.g. Mosquitto) reachable by ioBroker
+- Faikout device(s) in the local network publishing to that broker
+
+## Installation
+
+Install via ioBroker Admin:
+
+1. ioBroker Admin -> **Adapters** -> search for `faikout-ac` -> click **Install**
+2. Add a **Faikout** instance (`faikout-ac.0`)
+
+## Setup
+
+1. Tab **MQTT Connection**: enter broker host, port and credentials
+2. Tab **Devices**: add one row per Faikout device (name + IP address); enable **Demand Control** and/or **Humidity Control** checkboxes per device as needed; for multi-split systems assign all indoor units of the same outdoor unit to the same group (A–E)
+3. **Save** the configuration
+4. Click **Discover** for each device. Discovery queries the device via HTTP and may take up to 20 seconds per device to complete.
+5. States appear under `faikout-ac.0.<Name>.*`
+
 ## States
 
 After discovery, states appear under `faikout-ac.0.<DeviceName>.*`. Only states supported by the connected device are created. Each state has a description visible in the ioBroker object tree. Read-only states are shown with a lock icon and cannot be written.
@@ -154,27 +175,6 @@ Multiple indoor units on one outdoor unit can be grouped together. Demand contro
 - Multiple Faikout devices per adapter instance
 - Schedule: weekday-based switching times per device with multiple actions (power, fan, powerful, setpoint, manual demand value)
 - External temperature sensor: any ioBroker state is forwarded cyclically as room temperature (`env`) to the Faikout device
-
-## Requirements
-
-- ioBroker with js-controller >= 6.0.11 and Admin >= 7.6.17, Node.js >= 22
-- MQTT broker (e.g. Mosquitto) reachable by ioBroker
-- Faikout device(s) in the local network publishing to that broker
-
-## Installation
-
-Install via ioBroker Admin:
-
-1. ioBroker Admin -> **Adapters** -> search for `faikout-ac` -> click **Install**
-2. Add a **Faikout** instance (`faikout-ac.0`)
-
-## Setup
-
-1. Tab **MQTT Connection**: enter broker host, port and credentials
-2. Tab **Devices**: add one row per Faikout device (name + IP address); enable **Demand Control** and/or **Humidity Control** checkboxes per device as needed; for multi-split systems assign all indoor units of the same outdoor unit to the same group (A–E)
-3. **Save** the configuration
-4. Click **Discover** for each device. Discovery queries the device via HTTP and may take up to 20 seconds per device to complete.
-5. States appear under `faikout-ac.0.<Name>.*`
 
 ## Changelog
 
