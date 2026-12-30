@@ -242,6 +242,6 @@ Multiple indoor units on one outdoor unit can be grouped together. Demand contro
 
 MIT License
 
-Copyright (c) 2026 RWS <RWS@nurfuerspam.de>
+Copyright (c) 2026-2027 RWS <RWS@nurfuerspam.de>
 
 See [LICENSE](LICENSE) file for details.
