@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "faikout-ac",
-        "version": "0.1.994",
+        "version": "1.0.0",
         "news": {
+            "1.0.0": {
+                "en": "First stable release",
+                "de": "Erstes stabiles Release",
+                "ru": "Первый стабильный релиз",
+                "pt": "Primeira versão estável",
+                "nl": "Eerste stabiele release",
+                "fr": "Première version stable",
+                "it": "Prima versione stabile",
+                "es": "Primera versión estable",
+                "pl": "Pierwsze stabilne wydanie",
+                "uk": "Перший стабільний реліз",
+                "zh-cn": "首个稳定版本"
+            },
             "0.1.994": {
                 "en": "Set fixstatus=true on discovery to ensure single values instead of arrays in MQTT status payload",
                 "de": "fixstatus=true bei Erkennung setzen, damit MQTT-Statuswerte immer als Einzelwerte statt Arrays gesendet werden",

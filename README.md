@@ -178,6 +178,9 @@ Multiple indoor units on one outdoor unit can be grouped together. Demand contro
 
 ## Changelog
 
+### 1.0.0
+- First stable release
+
 ### 0.1.994
 - Set fixstatus=true on discovery: MQTT status payload always contains single values instead of min/max arrays or fractional booleans
 
